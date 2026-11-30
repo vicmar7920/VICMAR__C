@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VICMAR · Medicina</title>
+  <style>
+    :root {
+      --bg: #fdf6f9;
+      --bg-grad: linear-gradient(135deg, #fdf6f9 0%, #f3f7ff 50%, #f4fbf7 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-2: #f8f5fc;
+      --text: #2a2438;
+      --text-muted: #6e6582;
+      --primary: #d96b98;
+      --primary-contrast: #ffffff;
+      --secondary: #6ba8d9;
+      --accent: #f4b860;
+      --border: rgba(217, 107, 152, 0.22);
+      --shadow: 0 10px 28px rgba(80, 60, 110, 0.08);
+      --card-blur: blur(0px);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      animation: floatSticker 3.2s ease-in-out infinite;
+    }
+    @keyframes floatSticker {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-3px) rotate(3deg); }
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand span {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .palette-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .palette-btn:hover { transform: translateY(-1px); }
+    .palette-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, filter 0.15s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: var(--primary-contrast); }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #1f1b24; }
+    .btn-ghost {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      box-shadow: none;
+    }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 11px; }
+
+    /* LAYOUT PRINCIPAL */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; padding: 12px; }
+    }
+
+    /* SIDEBAR CUADERNOS Y CARPETAS */
+    .sidebar {
+      background: var(--surface);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      height: fit-content;
+      position: sticky;
+      top: 82px;
+    }
+    @media (max-width: 900px) {
+      .sidebar { position: static; }
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .sidebar-header h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-all {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .nav-all.active {
+      background: var(--primary);
+      color: var(--primary-contrast);
+      border-color: var(--primary);
+    }
+
+    .notebook-box {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-solid);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .notebook-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.86rem;
+      border-left: 6px solid var(--primary);
+    }
+    .notebook-head.active {
+      background: var(--surface-2);
+    }
+    .folder-list {
+      padding: 6px 10px 10px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-top: 1px dashed var(--border);
+    }
+    .folder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      text-align: left;
+      width: 100%;
+    }
+    .folder-item:hover, .folder-item.active {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+    .badge-count {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    /* MAIN BOARD */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .filter-bar {
+      background: var(--surface);
+      backdrop-filter: var(--card-blur);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .search-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .breadcrumb-pill {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    /* TABLERO DE CUADRITOS MASONRY */
+    .cards-masonry {
+      column-count: 3;
+      column-gap: 18px;
+    }
+    @media (max-width: 1200px) { .cards-masonry { column-count: 2; } }
+    @media (max-width: 640px) { .cards-masonry { column-count: 1; } }
+
+    .study-card {
+      break-inside: avoid;
+      margin-bottom: 18px;
+      border-radius: 24px;
+      padding: 18px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      overflow: hidden;
+    }
+    .study-card:hover {
+      transform: translateY(-4px) rotate(0.4deg);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.13);
+    }
+
+    /* Texturas de hoja */
+    .tex-lined {
+      background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(130, 140, 180, 0.16) 28px);
+    }
+    .tex-grid {
+      background-image:
+        linear-gradient(rgba(130, 140, 180, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130, 140, 180, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .card-tape {
+      width: 68px;
+      height: 16px;
+      background: rgba(255, 220, 130, 0.65);
+      border-radius: 4px;
+      margin: -24px auto 10px auto;
+      transform: rotate(-2deg);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tag-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.75);
+      color: #2a2438;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .card-title {
+      margin: 4px 0 10px 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.25;
+      padding-bottom: 8px;
+      border-bottom: 2.5px solid rgba(220, 75, 105, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-section {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(0,0,0,0.07);
+      border-radius: 15px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-text {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      margin: 0;
+      color: #231f2e;
+      font-weight: 500;
+    }
+    .section-img-thumb {
+      margin-top: 8px;
+      width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1.5px solid rgba(0,0,0,0.1);
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0,0,0,0.12);
+      justify-content: space-between;
+    }
+
+    /* MODALES */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 32, 0.62);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface-solid);
+      color: var(--text);
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+      border: 2px solid var(--border);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .modal-header h3 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 0.76rem; font-weight: 800; color: var(--text-muted); }
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .textarea-ctrl { min-height: 74px; resize: vertical; }
+
+    .template-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .editor-block {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .editor-block.active-voice {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+    .block-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    /* PIZARRA IPAD / CANVAS */
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 10px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .color-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .color-circle.active { transform: scale(1.2); outline: 2.5px solid var(--text); }
+    #drawCanvas {
+      width: 100%;
+      height: 360px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    /* RULETA ORAL */
+    .oral-hidden {
+      filter: blur(7px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.25s;
+    }
+    .oral-hidden.revealed { filter: none; }
+    .timer-box {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--primary);
+      background: var(--surface-2);
+      padding: 6px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+    }
+
+    /* LIGHTBOX */
+    #lightboxModal img {
+      max-width: 94vw;
+      max-height: 86vh;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .recording-pulse {
+      animation: pulseRed 1s infinite;
+      background: #ef4444 !important;
+      color: #fff !important;
+    }
+    @keyframes pulseRed {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🩺</div>
+      <div>
+        <h1>VICMAR</h1>
+        <span>Medicina · Cuadernos, Fichas &amp; Voz</span>
+      </div>
+    </div>
+
+    <div class="palette-bar" id="paletteBar"></div>
+
+    <div class="top-actions">
+      <button class="btn btn-primary" onclick="openEditor()">➕ Nueva Ficha</button>
+      <button class="btn btn-secondary" onclick="openEditor(null, true)">🎙️ Dictar Ficha</button>
+      <button class="btn btn-accent" onclick="openOralModal()">🎲 Ruleta Oral</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportBackup()">💾 Respaldo</button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="app-shell">
+    <!-- SIDEBAR: CUADERNOS (MATERIAS) Y CARPETAS (TEMAS) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>📚 Mis Cuadernos</h2>
+        <button class="btn btn-primary btn-sm" onclick="openNotebookModal()">+ Cuaderno</button>
+      </div>
+
+      <button class="nav-all active" id="btnAllCards" onclick="selectFilter('all', null)">
+        <span>✨ Todas las fichas</span>
+        <span class="badge-count" id="countAll">0</span>
+      </button>
+
+      <div id="notebooksContainer"></div>
+    </aside>
+
+    <!-- ÁREA DE FICHAS -->
+    <main class="main-area">
+      <div class="filter-bar">
+        <span class="breadcrumb-pill" id="activeFilterLabel">✨ Mostrando: Todas las fichas</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Buscar enfermedad, concepto, bacteria, fármaco..." oninput="renderCards()" />
+      </div>
+
+      <div class="cards-masonry" id="cardsGrid"></div>
+    </main>
+  </div>
+
+  <!-- MODAL EDITOR DE FICHA -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="editorHeading">✨ Crear / Editar Ficha</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('editorModal')">✖ Cerrar</button>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>📌 Título de la Ficha</label>
+          <input type="text" id="cardTitleInput" class="input-ctrl" placeholder="Ej: Tétanos / Potencial de Acción" />
+        </div>
+        <div class="field-group">
+          <label>📚 Cuaderno (Materia)</label>
+          <select id="cardNotebookSelect" class="select-ctrl" onchange="syncFolderDropdown()"></select>
+        </div>
+        <div class="field-group">
+          <label>📁 Carpeta (Tema)</label>
+          <select id="cardFolderSelect" class="select-ctrl"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>🎨 Color de la Hoja</label>
+          <select id="cardColorSelect" class="select-ctrl">
+            <option value="#fff5f8">🌸 Rosa Pastel</option>
+            <option value="#f0f7ff">💧 Celeste Suave</option>
+            <option value="#f2fbf5">🌿 Menta Fresca</option>
+            <option value="#fffbeb">🍋 Crema Vainilla</option>
+            <option value="#f6f2ff">🔮 Lavanda Nube</option>
+            <option value="rgba(255,255,255,0.62)">💎 Cristal Translúcido</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>📄 Textura de Hoja</label>
+          <select id="cardTexSelect" class="select-ctrl">
+            <option value="tex-lined">Rayada clásica</option>
+            <option value="tex-grid">Cuadriculada</option>
+            <option value="tex-plain">Lisa limpia</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>🏷️ Sticker</label>
+          <select id="cardStickerSelect" class="select-ctrl">
+            <option value="🩺">🩺 Estetoscopio</option>
+            <option value="🦠">🦠 Bacteria / Patógeno</option>
+            <option value="⚡">⚡ Fisiología / Impulso</option>
+            <option value="💊">💊 Fármaco</option>
+            <option value="🧠">🧠 Neuro</option>
+            <option value="❤️">❤️ Cardio</option>
+            <option value="🔬">🔬 Histología</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="font-size:0.78rem;font-weight:800;color:var(--text-muted);display:block;margin-bottom:6px;">⚡ Plantillas Didácticas de 1 Clic:</label>
+      <div class="template-pills">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="applyTemplate('enfermedad')">🦠 Enfermedad (Qué lo produce / Qué hace / Por qué)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="applyTemplate('concepto')">⚡ Concepto / Fisio (Qué es / Características / Mecanismo)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="applyTemplate('farmaco')">💊 Fármaco (Mecanismo / Uso / Efectos)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="applyTemplate('libre')">📝 Nota Rápida</button>
+      </div>
+
+      <div id="sectionsEditorList"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:12px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="addSectionBlock()">➕ Agregar Apartado</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnNextVoice" onclick="nextVoiceBlock()">⏭️ Siguiente apartado (Voz)</button>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveCardFromEditor()">💾 Guardar Ficha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PIZARRA DE GRÁFICAS PARA IPAD -->
+  <div class="modal-backdrop" id="whiteboardModal">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-header">
+        <h3>🎨 Pizarra de Gráficas (iPad &amp; Lápiz)</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('whiteboardModal')">✖ Cerrar</button>
+      </div>
+
+      <div class="canvas-toolbar">
+        <button class="color-circle active" style="background:#1e1b2e" onclick="setPenColor('#1e1b2e', this)"></button>
+        <button class="color-circle" style="background:#e11d48" onclick="setPenColor('#e11d48', this)"></button>
+        <button class="color-circle" style="background:#2563eb" onclick="setPenColor('#2563eb', this)"></button>
+        <button class="color-circle" style="background:#16a34a" onclick="setPenColor('#16a34a', this)"></button>
+        <button class="color-circle" style="background:#9333ea" onclick="setPenColor('#9333ea', this)"></button>
+        <button class="color-circle" style="background:#ea580c" onclick="setPenColor('#ea580c', this)"></button>
+        <button class="color-circle" style="background:#eab308" onclick="setPenColor('#eab308', this)"></button>
+
+        <select id="penSizeSelect" class="select-ctrl" style="padding:5px 8px;font-size:0.78rem;">
+          <option value="2">Fino (2px)</option>
+          <option value="4" selected>Medio (4px)</option>
+          <option value="8">Grueso (8px)</option>
+          <option value="16">Marcador (16px)</option>
+        </select>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="btnEraser" onclick="toggleEraser()">🧹 Borrador</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="drawAxes('L')">📐 Ejes X / Y (L)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="drawAxes('cross')">➕ 4 Cuadrantes</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="undoCanvas()">↩️ Deshacer</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="redoCanvas()">↪️ Rehacer</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="clearCanvas()">🗑️ Limpiar</button>
+      </div>
+
+      <canvas id="drawCanvas" width="800" height="360"></canvas>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="saveWhiteboardToBlock()">✅ Guardar Gráfica en el Apartado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO CUADERNO / CARPETA -->
+  <div class="modal-backdrop" id="notebookModal">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>📚 Nuevo Cuaderno (Materia)</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('notebookModal')">✖</button>
+      </div>
+      <div class="field-group" style="margin-bottom:10px;">
+        <label>Nombre de la Materia</label>
+        <input type="text" id="nbNameInput" class="input-ctrl" placeholder="Ej: Fisiología, Histología, Anatomía..." />
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Ícono</label>
+          <select id="nbIconInput" class="select-ctrl">
+            <option value="🫀">🫀 Fisiología / Cardio</option>
+            <option value="🦠">🦠 Microbiología</option>
+            <option value="🔬">🔬 Histología</option>
+            <option value="🦴">🦴 Anatomía</option>
+            <option value="🧬">🧬 Bioquímica</option>
+            <option value="💊">💊 Farmacología</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Color Identificador</label>
+          <input type="color" id="nbColorInput" class="input-ctrl" value="#d96b98" style="height:42px;padding:4px;" />
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="createNotebook()">Crear Cuaderno</button>
+    </div>
+  </div>
+
+  <!-- MODAL RULETA DE DEFENSA ORAL -->
+  <div class="modal-backdrop" id="oralModal">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-header">
+        <h3>🎲 Ruleta de Defensa Oral</h3>
+        <button class="btn btn-ghost btn-sm" onclick="stopOralTimer();closeModal('oralModal')">✖ Cerrar</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <button class="btn btn-accent" onclick="spinOralCard()">🎰 Girar Ficha al Azar</button>
+        <div class="timer-box" id="oralTimerDisplay">02:00</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="startOralTimer(120)">▶️ 2 min</button>
+          <button class="btn btn-ghost btn-sm" onclick="revealAllOral()">👁️ Destapar Todo</button>
+        </div>
+      </div>
+
+      <div id="oralCardContainer"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PARA AMPLIAR IMÁGENES -->
+  <div class="modal-backdrop" id="lightboxModal" onclick="closeModal('lightboxModal')">
+    <img id="lightboxImg" src="" alt="Vista ampliada" />
+  </div>
+
+  <script>
+    /* SONIDOS SUAVES WEB AUDIO */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playPop(freq = 540) {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.09);
+      } catch (e) {}
+    }
+
+    /* PALETAS DE COLORES (PASTEL, SUAVES, VIDRIO Y VIBRANTES) */
+    const PALETTES = [
+      {
+        id: 'pastel',
+        name: '🌸 Pastel Algodón',
+        dot: '#d96b98',
+        vars: {
+          '--bg': '#fdf6f9',
+          '--bg-grad': 'linear-gradient(135deg, #fdf6f9 0%, #f3f7ff 50%, #f4fbf7 100%)',
+          '--surface': 'rgba(255, 255, 255, 0.88)',
+          '--surface-solid': '#ffffff',
+          '--surface-2': '#f9f4fc',
+          '--text': '#2a2438',
+          '--text-muted': '#6e6582',
+          '--primary': '#d96b98',
+          '--primary-contrast': '#ffffff',
+          '--secondary': '#6ba8d9',
+          '--accent': '#f4b860',
+          '--border': 'rgba(217, 107, 152, 0.25)',
+          '--card-blur': 'blur(0px)'
+        }
+      },
+      {
+        id: 'glass',
+        name: '💎 Cristal Glass',
+        dot: '#38bdf8',
+        vars: {
+          '--bg': '#dceefb',
+          '--bg-grad': 'linear-gradient(135deg, #dbeafe 0%, #e0e7ff 45%, #fae8ff 100%)',
+          '--surface': 'rgba(255, 255, 255, 0.48)',
+          '--surface-solid': 'rgba(255, 255, 255, 0.86)',
+          '--surface-2': 'rgba(255, 255, 255, 0.55)',
+          '--text': '#1e293b',
+          '--text-muted': '#475569',
+          '--primary': '#0284c7',
+          '--primary-contrast': '#ffffff',
+          '--secondary': '#7c3aed',
+          '--accent': '#38bdf8',
+          '--border': 'rgba(255, 255, 255, 0.72)',
+          '--card-blur': 'blur(16px)'
+        }
+      },
+      {
+        id: 'matcha',
+        name: '🌿 Matcha Suave',
+        dot: '#4d9a76',
+        vars: {
+          '--bg': '#f4faf6',
+          '--bg-grad': 'linear-gradient(135deg, #f3faf5 0%, #eef7f1 100%)',
+          '--surface': 'rgba(255, 255, 255, 0.9)',
+          '--surface-solid': '#ffffff',
+          '--surface-2': '#edf7f0',
+          '--text': '#1f3329',
+          '--text-muted': '#557364',
+          '--primary': '#3e8e68',
+          '--primary-contrast': '#ffffff',
+          '--secondary': '#69a88d',
+          '--accent': '#e9b86b',
+          '--border': 'rgba(62, 142, 104, 0.24)',
+          '--card-blur': 'blur(0px)'
+        }
+      },
+      {
+        id: 'lavender',
+        name: '☁️ Lavanda Nube',
+        dot: '#8b6fd6',
+        vars: {
+          '--bg': '#f6f3ff',
+          '--bg-grad': 'linear-gradient(135deg, #f6f3ff 0%, #eef2ff 100%)',
+          '--surface': 'rgba(255, 255, 255, 0.9)',
+          '--surface-solid': '#ffffff',
+          '--surface-2': '#f1ecff',
+          '--text': '#27203d',
+          '--text-muted': '#675c87',
+          '--primary': '#7c5cc9',
+          '--primary-contrast': '#ffffff',
+          '--secondary': '#5b8def',
+          '--accent': '#f3a683',
+          '--border': 'rgba(124, 92, 201, 0.24)',
+          '--card-blur': 'blur(0px)'
+        }
+      },
+      {
+        id: 'vibrant',
+        name: '⚡ Neón Estudio',
+        dot: '#ec4899',
+        vars: {
+          '--bg': '#fff7ed',
+          '--bg-grad': 'linear-gradient(135deg, #fff1f2 0%, #eff6ff 50%, #fefce8 100%)',
+          '--surface': 'rgba(255, 255, 255, 0.94)',
+          '--surface-solid': '#ffffff',
+          '--surface-2': '#f8fafc',
+          '--text': '#18181b',
+          '--text-muted': '#52525b',
+          '--primary': '#e11d48',
+          '--primary-contrast': '#ffffff',
+          '--secondary': '#2563eb',
+          '--accent': '#facc15',
+          '--border': 'rgba(225, 29, 72, 0.24)',
+          '--card-blur': 'blur(0px)'
+        }
+      }
+    ];
+
+    /* ESTADO Y DATOS INICIALES */
+    const STORAGE_KEY = 'VICMAR_MED_APP_V1';
+    let state = {
+      palette: 'pastel',
+      filterType: 'all', // 'all' | 'notebook' | 'folder'
+      filterId: null,
+      notebooks: [
+        {
+          id: 'nb_fisio',
+          name: 'Fisiología',
+          icon: '🫀',
+          color: '#6ba8d9',
+          folders: [
+            { id: 'f_neuro', name: 'Neurofisiología' },
+            { id: 'f_cardio', name: 'Cardiovascular' }
+          ]
+        },
+        {
+          id: 'nb_micro',
+          name: 'Microbiología',
+          icon: '🦠',
+          color: '#d96b98',
+          folders: [
+            { id: 'f_bact', name: 'Bacteriología' }
+          ]
+        }
+      ],
+      cards: [
+        {
+          id: 'c_tetanos',
+          title: 'Tétanos',
+          notebookId: 'nb_micro',
+          folderId: 'f_bact',
+          color: '#fff5f8',
+          texture: 'tex-lined',
+          sticker: '🦠',
+          sections: [
+            { label: '🦠 ¿Qué lo produce?', text: 'Clostridium tetani (bacilo Gram+, anaerobio estricto, formador de esporas). Produce la exotoxina tetanospasmina.', image: '' },
+            { label: '⚡ ¿Qué hace? (Fisiopatología)', text: 'Bloquea la liberación de neurotransmisores inhibidores (GABA y glicina) en las interneuronas de Renshaw de la médula espinal.', image: '' },
+            { label: '❓ ¿Por qué ocurre la parálisis espástica?', text: 'Al perderse la inhibición sobre la motoneurona alfa, hay descarga continua que causa rigidez, trismo y opistótonos.', image: '' }
+          ]
+        },
+        {
+          id: 'c_pa',
+          title: 'Potencial de Acción Neuronal',
+          notebookId: 'nb_fisio',
+          folderId: 'f_neuro',
+          color: '#f0f7ff',
+          texture: 'tex-grid',
+          sticker: '⚡',
+          sections: [
+            { label: '💡 ¿Qué es?', text: 'Cambio rápido y reversible del potencial de membrana (de -70 mV a +30 mV) que se propaga sin decremento por el axón.', image: '' },
+            { label: '📋 Características', text: '• Ley del Todo o Nada (al superar umbral de -55 mV).\n• Período refractario absoluto (canales de Na+ inactivados) y relativo.', image: '' },
+            { label: '⚙️ Fases Iónicas', text: '1. Despolarización: entrada rápida de Na+.\n2. Repolarización: salida de K+ e inactivación de Na+.', image: '' }
+          ]
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = JSON.parse(saved);
+      } catch (e) {}
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert('Aviso: el almacenamiento local está casi lleno. Te recomendamos exportar un respaldo.');
+      }
+    }
+
+    /* APLICAR PALETA */
+    function applyPalette(id) {
+      const p = PALETTES.find(x => x.id === id) || PALETTES[0];
+      state.palette = p.id;
+      Object.entries(p.vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+      saveState();
+      renderPalettes();
+    }
+
+    function renderPalettes() {
+      const bar = document.getElementById('paletteBar');
+      bar.innerHTML = PALETTES.map(p => `
+        <button class="palette-btn ${state.palette === p.id ? 'active' : ''}" onclick="playPop(600);applyPalette('${p.id}')">
+          <span class="swatch-dot" style="background:${p.dot}"></span>${p.name}
+        </button>
+      `).join('');
+    }
+
+    /* SIDEBAR: CUADERNOS Y CARPETAS */
+    function renderSidebar() {
+      document.getElementById('countAll').textContent = state.cards.length;
+      document.getElementById('btnAllCards').classList.toggle('active', state.filterType === 'all');
+
+      const container = document.getElementById('notebooksContainer');
+      container.innerHTML = state.notebooks.map(nb => {
+        const nbCards = state.cards.filter(c => c.notebookId === nb.id).length;
+        const isNbActive = state.filterType === 'notebook' && state.filterId === nb.id;
+
+        const foldersHtml = nb.folders.map(f => {
+          const fCount = state.cards.filter(c => c.folderId === f.id).length;
+          const isFActive = state.filterType === 'folder' && state.filterId === f.id;
+          return `
+            <button class="folder-item ${isFActive ? 'active' : ''}" onclick="selectFilter('folder', '${f.id}')">
+              <span>📁 ${f.name}</span>
+              <span class="badge-count">${fCount}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="notebook-box">
+            <div class="notebook-head ${isNbActive ? 'active' : ''}" style="border-left-color:${nb.color}" onclick="selectFilter('notebook', '${nb.id}')">
+              <span>${nb.icon} ${nb.name}</span>
+              <span class="badge-count">${nbCards}</span>
+            </div>
+            <div class="folder-list">
+              ${foldersHtml}
+              <button class="folder-item" style="color:var(--primary);font-size:0.75rem;" onclick="promptNewFolder('${nb.id}')">
+                ➕ Nueva carpeta en ${nb.name}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectFilter(type, id) {
+      playPop(520);
+      state.filterType = type;
+      state.filterId = id;
+      renderSidebar();
+      renderCards();
+    }
+
+    function openNotebookModal() {
+      document.getElementById('nbNameInput').value = '';
+      document.getElementById('notebookModal').classList.add('open');
+    }
+
+    function createNotebook() {
+      const name = document.getElementById('nbNameInput').value.trim();
+      if (!name) return;
+      const icon = document.getElementById('nbIconInput').value;
+      const color = document.getElementById('nbColorInput').value;
+      const newNb = {
+        id: 'nb_' + Date.now(),
+        name,
+        icon,
+        color,
+        folders: [{ id: 'f_' + Date.now(), name: 'General' }]
+      };
+      state.notebooks.push(newNb);
+      saveState();
+      closeModal('notebookModal');
+      renderSidebar();
+      playPop(680);
+    }
+
+    function promptNewFolder(nbId) {
+      const name = prompt('Nombre de la nueva carpeta / tema:');
+      if (!name || !name.trim()) return;
+      const nb = state.notebooks.find(n => n.id === nbId);
+      if (!nb) return;
+      nb.folders.push({ id: 'f_' + Date.now(), name: name.trim() });
+      saveState();
+      renderSidebar();
+      playPop(660);
+    }
+
+    /* RENDERIZAR FICHAS EN TABLERO */
+    function renderCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let list = [...state.cards];
+
+      if (state.filterType === 'notebook') {
+        const nb = state.notebooks.find(n => n.id === state.filterId);
+        document.getElementById('activeFilterLabel').textContent = nb ? `${nb.icon} Cuaderno: ${nb.name}` : 'Cuaderno';
+        list = list.filter(c => c.notebookId === state.filterId);
+      } else if (state.filterType === 'folder') {
+        let folderName = 'Carpeta';
+        state.notebooks.forEach(n => {
+          const f = n.folders.find(x => x.id === state.filterId);
+          if (f) folderName = `${n.icon} ${n.name} › 📁 ${f.name}`;
+        });
+        document.getElementById('activeFilterLabel').textContent = folderName;
+        list = list.filter(c => c.folderId === state.filterId);
+      } else {
+        document.getElementById('activeFilterLabel').textContent = '✨ Mostrando: Todas las fichas';
+      }
+
+      if (q) {
+        list = list.filter(c =>
+          c.title.toLowerCase().includes(q) ||
+          c.sections.some(s => s.label.toLowerCase().includes(q) || s.text.toLowerCase().includes(q))
+        );
+      }
+
+      const grid = document.getElementById('cardsGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div style="padding:30px;text-align:center;font-weight:800;color:var(--text-muted);">No hay fichas aquí todavía. ¡Tocá "➕ Nueva Ficha" o "🎙️ Dictar Ficha" para empezar!</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(card => {
+        const nb = state.notebooks.find(n => n.id === card.notebookId);
+        const folder = nb ? nb.folders.find(f => f.id === card.folderId) : null;
+
+        const sectionsHtml = card.sections.map(s => `
+          <div class="card-section">
+            <div class="section-label"><span>${s.label}</span></div>
+            <p class="section-text">${escapeHtml(s.text)}</p>
+            ${s.image ? `<img src="${s.image}" class="section-img-thumb" onclick="openLightbox('${s.image}')" title="Tocar para ampliar" />` : ''}
+          </div>
+        `).join('');
+
+        return `
+          <article class="study-card ${card.texture}" style="background-color:${card.color};">
+            <div class="card-tape"></div>
+            <div class="card-meta">
+              <span class="tag-pill">${nb ? nb.icon + ' ' + nb.name : 'Medicina'}${folder ? ' · 📁 ' + folder.name : ''}</span>
+              <span style="font-size:1.25rem;">${card.sticker || '🩺'}</span>
+            </div>
+            <h3 class="card-title">
+              <span>${escapeHtml(card.title)}</span>
+            </h3>
+            ${sectionsHtml}
+            <div class="card-footer">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" onclick="speakCard('${card.id}')" title="Escuchar ficha">🔊</button>
+                <button class="btn btn-ghost btn-sm" onclick="downloadCardAsPng('${card.id}')" title="Descargar como foto PNG">📸 Foto</button>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button class="btn btn-secondary btn-sm" onclick="openEditor('${card.id}')">✏️ Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteCard('${card.id}')">🗑️</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* EDITOR DE FICHAS Y DICTADO POR VOZ */
+    let editingCardId = null;
+    let draftSections = [];
+    let activeVoiceIdx = 0;
+    let recognition = null;
+    let isRecording = false;
+
+    function openEditor(cardId = null, startVoice = false) {
+      playPop(580);
+      editingCardId = cardId;
+      const nbSelect = document.getElementById('cardNotebookSelect');
+      nbSelect.innerHTML = state.notebooks.map(n => `<option value="${n.id}">${n.icon} ${n.name}</option>`).join('');
+
+      if (cardId) {
+        const card = state.cards.find(c => c.id === cardId);
+        document.getElementById('editorHeading').textContent = '✏️ Editar Ficha';
+        document.getElementById('cardTitleInput').value = card.title;
+        nbSelect.value = card.notebookId;
+        syncFolderDropdown(card.folderId);
+        document.getElementById('cardColorSelect').value = card.color;
+        document.getElementById('cardTexSelect').value = card.texture;
+        document.getElementById('cardStickerSelect').value = card.sticker || '🩺';
+        draftSections = JSON.parse(JSON.stringify(card.sections));
+      } else {
+        document.getElementById('editorHeading').textContent = '✨ Nueva Ficha de Estudio';
+        document.getElementById('cardTitleInput').value = '';
+        if (state.filterType === 'notebook' && state.filterId) nbSelect.value = state.filterId;
+        syncFolderDropdown(state.filterType === 'folder' ? state.filterId : null);
+        draftSections = [
+          { label: '💡 ¿Qué es?', text: '', image: '' },
+          { label: '📋 Puntos Clave', text: '', image: '' }
+        ];
+      }
+
+      activeVoiceIdx = 0;
+      renderEditorSections();
+      document.getElementById('editorModal').classList.add('open');
+      if (startVoice) toggleVoiceForBlock(0);
+    }
+
+    function syncFolderDropdown(preselectId = null) {
+      const nbId = document.getElementById('cardNotebookSelect').value;
+      const nb = state.notebooks.find(n => n.id === nbId) || state.notebooks[0];
+      const fSelect = document.getElementById('cardFolderSelect');
+      fSelect.innerHTML = nb.folders.map(f => `<option value="${f.id}">📁 ${f.name}</option>`).join('');
+      if (preselectId && nb.folders.some(f => f.id === preselectId)) fSelect.value = preselectId;
+    }
+
+    function applyTemplate(type) {
+      playPop(640);
+      if (type === 'enfermedad') {
+        draftSections = [
+          { label: '🦠 ¿Qué lo produce?', text: '', image: '' },
+          { label: '⚡ ¿Qué hace? (Fisiopatología)', text: '', image: '' },
+          { label: '❓ ¿Por qué ocurre / Clínica?', text: '', image: '' }
+        ];
+      } else if (type === 'concepto') {
+        draftSections = [
+          { label: '💡 ¿Qué es?', text: '', image: '' },
+          { label: '📋 Características', text: '', image: '' },
+          { label: '⚙️ Mecanismo / Gráfica', text: '', image: '' }
+        ];
+      } else if (type === 'farmaco') {
+        draftSections = [
+          { label: '⚙️ Mecanismo de Acción', text: '', image: '' },
+          { label: '🎯 Indicaciones', text: '', image: '' },
+          { label: '⚠️ Efectos Adversos', text: '', image: '' }
+        ];
+      } else {
+        draftSections = [{ label: '📝 Apunte Rápido', text: '', image: '' }];
+      }
+      activeVoiceIdx = 0;
+      renderEditorSections();
+    }
+
+    function renderEditorSections() {
+      const container = document.getElementById('sectionsEditorList');
+      container.innerHTML = draftSections.map((sec, idx) => `
+        <div class="editor-block ${isRecording && activeVoiceIdx === idx ? 'active-voice' : ''}" id="edBlock_${idx}">
+          <div class="block-top">
+            <input type="text" class="input-ctrl" style="flex:1;min-width:160px;font-weight:800;" value="${escapeHtml(sec.label)}" oninput="draftSections[${idx}].label = this.value" />
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm ${isRecording && activeVoiceIdx === idx ? 'recording-pulse' : 'btn-secondary'}" onclick="toggleVoiceForBlock(${idx})">
+                ${isRecording && activeVoiceIdx === idx ? '⏹️ Detener' : '🎙️ Voz'}
+              </button>
+              <button type="button" class="btn btn-accent btn-sm" onclick="openWhiteboard(${idx})">✏️ Dibujar</button>
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                🖼️ + Imagen
+                <input type="file" accept="image/*" style="display:none;" onchange="attachImageToBlock(event, ${idx})" />
+              </label>
+              ${draftSections.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeSectionBlock(${idx})">✖</button>` : ''}
+            </div>
+          </div>
+          <textarea class="textarea-ctrl" style="width:100%;" placeholder="Escribí o dictá con el micrófono..." oninput="draftSections[${idx}].text = this.value">${escapeHtml(sec.text)}</textarea>
+          ${sec.image ? `
+            <div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+              <img src="${sec.image}" style="max-height:95px;border-radius:10px;border:1px solid var(--border);background:#fff;" />
+              <button type="button" class="btn btn-danger btn-sm" onclick="draftSections[${idx}].image='';renderEditorSections()">Quitar imagen</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addSectionBlock() {
+      draftSections.push({ label: '📌 Nuevo Apartado', text: '', image: '' });
+      renderEditorSections();
+    }
+
+    function removeSectionBlock(idx) {
+      draftSections.splice(idx, 1);
+      renderEditorSections();
+    }
+
+    function attachImageToBlock(e, idx) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        draftSections[idx].image = ev.target.result;
+        renderEditorSections();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* RECONOCIMIENTO DE VOZ EN TIEMPO REAL */
+    function toggleVoiceForBlock(idx) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('Tu navegador no soporta dictado por voz directo. Probá en Chrome, Edge o Safari actualizado.');
+        return;
+      }
+
+      if (isRecording && activeVoiceIdx === idx) {
+        stopVoice();
+        return;
+      }
+
+      stopVoice();
+      activeVoiceIdx = idx;
+      recognition = new SpeechRec();
+      recognition.lang = 'es-AR';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        renderEditorSections();
+      };
+
+      recognition.onresult = event => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) transcript += event.results[i][0].transcript + ' ';
+        }
+        if (transcript.trim()) {
+          const titleInput = document.getElementById('cardTitleInput');
+          if (!titleInput.value.trim()) {
+            titleInput.value = transcript.trim().split(' ').slice(0, 4).join(' ');
+          }
+          draftSections[activeVoiceIdx].text = (draftSections[activeVoiceIdx].text + ' ' + transcript).trim();
+          renderEditorSections();
+        }
+      };
+
+      recognition.onerror = () => stopVoice();
+      recognition.onend = () => {
+        isRecording = false;
+        renderEditorSections();
+      };
+
+      recognition.start();
+    }
+
+    function stopVoice() {
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      isRecording = false;
+      renderEditorSections();
+    }
+
+    function nextVoiceBlock() {
+      const next = (activeVoiceIdx + 1) % draftSections.length;
+      toggleVoiceForBlock(next);
+    }
+
+    function saveCardFromEditor() {
+      stopVoice();
+      const title = document.getElementById('cardTitleInput').value.trim() || 'Ficha sin título';
+      const notebookId = document.getElementById('cardNotebookSelect').value;
+      const folderId = document.getElementById('cardFolderSelect').value;
+      const color = document.getElementById('cardColorSelect').value;
+      const texture = document.getElementById('cardTexSelect').value;
+      const sticker = document.getElementById('cardStickerSelect').value;
+
+      const cardObj = {
+        id: editingCardId || 'c_' + Date.now(),
+        title,
+        notebookId,
+        folderId,
+        color,
+        texture,
+        sticker,
+        sections: draftSections
+      };
+
+      if (editingCardId) {
+        const idx = state.cards.findIndex(c => c.id === editingCardId);
+        if (idx >= 0) state.cards[idx] = cardObj;
+      } else {
+        state.cards.unshift(cardObj);
+      }
+
+      saveState();
+      closeModal('editorModal');
+      renderSidebar();
+      renderCards();
+      playPop(720);
+    }
+
+    function deleteCard(id) {
+      if (!confirm('¿Eliminar esta ficha?')) return;
+      state.cards = state.cards.filter(c => c.id !== id);
+      saveState();
+      renderSidebar();
+      renderCards();
+    }
+
+    /* PIZARRA DE GRÁFICAS PARA IPAD (POINTER EVENTS + EJES X/Y + UNDO/REDO) */
+    let wbTargetIdx = 0;
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let penColor = '#1e1b2e';
+    let erasing = false;
+    let undoStack = [];
+    let redoStack = [];
+
+    function openWhiteboard(idx) {
+      wbTargetIdx = idx;
+      undoStack = [];
+      redoStack = [];
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (draftSections[idx].image) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pushCanvasState();
+        };
+        img.src = draftSections[idx].image;
+      } else {
+        pushCanvasState();
+      }
+      document.getElementById('whiteboardModal').classList.add('open');
+    }
+
+    function pushCanvasState() {
+      undoStack.push(canvas.toDataURL());
+      if (undoStack.length > 25) undoStack.shift();
+      redoStack = [];
+    }
+
+    function undoCanvas() {
+      if (undoStack.length <= 1) return;
+      redoStack.push(undoStack.pop());
+      restoreCanvasUrl(undoStack[undoStack.length - 1]);
+    }
+
+    function redoCanvas() {
+      if (!redoStack.length) return;
+      const next = redoStack.pop();
+      undoStack.push(next);
+      restoreCanvasUrl(next);
+    }
+
+    function restoreCanvasUrl(url) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = url;
+    }
+
+    function setPenColor(c, el) {
+      penColor = c;
+      erasing = false;
+      document.getElementById('btnEraser').classList.remove('btn-primary');
+      document.querySelectorAll('.color-circle').forEach(x => x.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    function toggleEraser() {
+      erasing = !erasing;
+      document.getElementById('btnEraser').classList.toggle('btn-primary', erasing);
+    }
+
+    function clearCanvas() {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      pushCanvasState();
+    }
+
+    function drawAxes(mode) {
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.fillStyle = '#334155';
+      ctx.lineWidth = 2.5;
+      ctx.font = 'bold 14px sans-serif';
+
+      if (mode === 'L') {
+        // Eje Y
+        ctx.beginPath();
+        ctx.moveTo(75, 30);
+        ctx.lineTo(75, 315);
+        ctx.lineTo(750, 315);
+        ctx.stroke();
+        ctx.fillText('Y', 55, 42);
+        ctx.fillText('X', 745, 335);
+      } else {
+        // 4 Cuadrantes
+        ctx.beginPath();
+        ctx.moveTo(400, 20);
+        ctx.lineTo(400, 340);
+        ctx.moveTo(40, 180);
+        ctx.lineTo(760, 180);
+        ctx.stroke();
+        ctx.fillText('+Y', 408, 34);
+        ctx.fillText('+X', 735, 172);
+      }
+      ctx.restore();
+      pushCanvasState();
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const { x, y } = getCanvasCoords(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const { x, y } = getCanvasCoords(e);
+      const size = Number(document.getElementById('penSizeSelect').value);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = erasing ? size * 2.5 : size;
+      ctx.strokeStyle = erasing ? '#ffffff' : penColor;
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      if (drawing) {
+        drawing = false;
+        pushCanvasState();
+      }
+    });
+
+    function saveWhiteboardToBlock() {
+      draftSections[wbTargetIdx].image = canvas.toDataURL('image/png');
+      closeModal('whiteboardModal');
+      renderEditorSections();
+      playPop(700);
+    }
+
+    /* DESCARGAR CUADRITO COMO FOTO PNG */
+    async function downloadCardAsPng(cardId) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+      playPop(650);
+
+      const W = 820;
+      const pad = 42;
+      const tempCanvas = document.createElement('canvas');
+      const tctx = tempCanvas.getContext('2d');
+
+      // Calcular altura necesaria
+      tctx.font = '600 22px sans-serif';
+      let totalH = 170;
+      const loadedImgs = [];
+
+      for (const sec of card.sections) {
+        totalH += 46;
+        const lines = wrapTextLines(tctx, sec.text, W - pad * 2 - 36);
+        totalH += lines.length * 30 + 36;
+        if (sec.image) {
+          const im = await loadImageAsync(sec.image);
+          loadedImgs.push(im);
+          const ratio = Math.min((W - pad * 2 - 40) / im.width, 260 / im.height);
+          totalH += im.height * ratio + 20;
+        } else {
+          loadedImgs.push(null);
+        }
+      }
+
+      tempCanvas.width = W;
+      tempCanvas.height = Math.max(totalH, 340);
+
+      // Fondo tarjeta
+      tctx.fillStyle = card.color.startsWith('rgba') ? '#eef6ff' : card.color;
+      tctx.fillRect(0, 0, W, tempCanvas.height);
+
+      // Borde
+      tctx.strokeStyle = '#d96b98';
+      tctx.lineWidth = 8;
+      tctx.strokeRect(12, 12, W - 24, tempCanvas.height - 24);
+
+      // Marca VICMAR + Título
+      tctx.fillStyle = '#6e6582';
+      tctx.font = 'bold 18px sans-serif';
+      tctx.fillText('🩺 VICMAR · Medicina', pad, 54);
+
+      tctx.fillStyle = '#221c35';
+      tctx.font = '900 32px sans-serif';
+      tctx.fillText(`${card.sticker || '🩺'} ${card.title}`, pad, 98);
+
+      tctx.strokeStyle = '#e11d48';
+      tctx.lineWidth = 3;
+      tctx.beginPath();
+      tctx.moveTo(pad, 114);
+      tctx.lineTo(W - pad, 114);
+      tctx.stroke();
+
+      let y = 148;
+      card.sections.forEach((sec, i) => {
+        tctx.fillStyle = '#b8326a';
+        tctx.font = '900 20px sans-serif';
+        tctx.fillText(sec.label.toUpperCase(), pad + 14, y);
+        y += 32;
+
+        tctx.fillStyle = '#1f2937';
+        tctx.font = '500 21px sans-serif';
+        const lines = wrapTextLines(tctx, sec.text, W - pad * 2 - 36);
+        lines.forEach(line => {
+          tctx.fillText(line, pad + 14, y);
+          y += 30;
+        });
+
+        const im = loadedImgs[i];
+        if (im) {
+          const ratio = Math.min((W - pad * 2 - 40) / im.width, 260 / im.height);
+          const iw = im.width * ratio;
+          const ih = im.height * ratio;
+          tctx.drawImage(im, pad + 14, y + 4, iw, ih);
+          y += ih + 22;
+        }
+        y += 18;
+      });
+
+      const link = document.createElement('a');
+      link.download = `VICMAR_${card.title.replace(/\s+/g, '_')}.png`;
+      link.href = tempCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function wrapTextLines(ctx, text, maxWidth) {
+      const rawParagraphs = (text || '').split('\n');
+      const out = [];
+      rawParagraphs.forEach(p => {
+        const words = p.split(' ');
+        let line = '';
+        words.forEach(w => {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxWidth) {
+            if (line) out.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        });
+        out.push(line);
+      });
+      return out;
+    }
+
+    function loadImageAsync(src) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.src = src;
+      });
+    }
+
+    /* LECTURA EN VOZ ALTA (TTS) */
+    function speakCard(cardId) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = card.title + '. ' + card.sections.map(s => `${s.label}: ${s.text}`).join('. ');
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'es-ES';
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    /* RULETA DE DEFENSA ORAL */
+    let oralInterval = null;
+    function openOralModal() {
+      document.getElementById('oralModal').classList.add('open');
+      spinOralCard();
+    }
+
+    function spinOralCard() {
+      playPop(660);
+      if (!state.cards.length) return;
+      const randomCard = state.cards[Math.floor(Math.random() * state.cards.length)];
+      const box = document.getElementById('oralCardContainer');
+      box.innerHTML = `
+        <div class="study-card" style="background:${randomCard.color};margin-bottom:0;">
+          <h3 class="card-title"><span>${randomCard.sticker} ${escapeHtml(randomCard.title)}</span></h3>
+          <p style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">👆 Tocá cada apartado oculto para comprobar tu respuesta oral:</p>
+          ${randomCard.sections.map(s => `
+            <div class="card-section">
+              <div class="section-label"><span>${s.label}</span></div>
+              <p class="section-text oral-hidden" onclick="this.classList.toggle('revealed')">${escapeHtml(s.text)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function revealAllOral() {
+      document.querySelectorAll('.oral-hidden').forEach(el => el.classList.add('revealed'));
+    }
+
+    function startOralTimer(seconds) {
+      stopOralTimer();
+      let rem = seconds;
+      const disp = document.getElementById('oralTimerDisplay');
+      oralInterval = setInterval(() => {
+        rem--;
+        const m = String(Math.floor(rem / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        disp.textContent = `${m}:${s}`;
+        if (rem <= 0) {
+          stopOralTimer();
+          playPop(400);
+        }
+      }, 1000);
+    }
+
+    function stopOralTimer() {
+      if (oralInterval) clearInterval(oralInterval);
+    }
+
+    /* UTILIDADES */
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      if (id === 'editorModal') stopVoice();
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'VICMAR_Respaldo_Medicina.json';
+      a.click();
+    }
+
+    /* INICIALIZAR */
+    loadState();
+    applyPalette(state.palette);
+    renderSidebar();
+    renderCards();
+  </script>
+</body>
+</html>
